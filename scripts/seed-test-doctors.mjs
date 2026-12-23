@@ -8,11 +8,24 @@
 // WARNING: Delete or rotate these test accounts before any public/production launch.
 
 import { createClient } from "@supabase/supabase-js";
+import { readFileSync } from "node:fs";
+
+// Local-only fallback for ignored .env.local. Existing process variables win.
+try {
+  const localEnv = readFileSync(new URL("../.env.local", import.meta.url), "utf8");
+  for (const line of localEnv.split(/\r?\n/)) {
+    const match = line.match(/^\s*(?:export\s+)?([A-Z0-9_]+)\s*=\s*(.*?)\s*$/);
+    if (!match || process.env[match[1]]) continue;
+    const raw = match[2].replace(/^(['"])(.*)\1$/, "$2");
+    process.env[match[1]] = raw;
+  }
+} catch {
+  // Environment variables are also supported directly; a missing local file is normal.
+}
 
 const SUPABASE_URL = process.env.SUPABASE_URL;
 const SUPABASE_SERVICE_ROLE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
-const UNIVERSITY_ID =
-  process.env.DOCTOR_UNIVERSITY_ID || "22222222-2222-4222-8222-222222222222";
+const UNIVERSITY_ID = process.env.DOCTOR_UNIVERSITY_ID || "22222222-2222-4222-8222-222222222222";
 const DOCTOR_1_PASSWORD = process.env.DOCTOR_1_PASSWORD;
 const DOCTOR_2_PASSWORD = process.env.DOCTOR_2_PASSWORD;
 
@@ -92,7 +105,8 @@ async function ensureDoctor(doc) {
     },
     { onConflict: "id" },
   );
-  if (profileErr) throw new Error(`Failed upserting profile for ${doc.email}: ${profileErr.message}`);
+  if (profileErr)
+    throw new Error(`Failed upserting profile for ${doc.email}: ${profileErr.message}`);
 
   const { error: roleErr } = await supabase
     .from("user_roles")

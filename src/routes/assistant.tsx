@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useMutation } from "@tanstack/react-query";
-import { FileText, Paperclip, ShieldCheck, X } from "lucide-react";
+import { FileText, Paperclip, ShieldCheck, Sparkles, X } from "lucide-react";
 import { useState } from "react";
 import { useStudyHistory } from "@/hooks/use-study-history";
 import { studyTranscript, type StudyTurn } from "@/lib/study-history";
@@ -211,17 +211,13 @@ function Chat() {
         <ConversationContent className="gap-5" aria-live="polite">
           {!turns.length && (
             <div className="text-center">
-              <div className="mx-auto mb-5 w-fit">
-                <BrandMark size={56} />
+              <div className="assistant-empty-icon mx-auto mb-4" aria-hidden="true">
+                <Sparkles size={23} />
               </div>
               <p className="muted text-sm">{tr("Try one of these:", "جرّب أحد هذه الأسئلة:")}</p>
-              <div className="mt-3 flex flex-wrap justify-center gap-2">
+              <div className="assistant-suggestions mt-3 grid gap-2.5 sm:grid-cols-3">
                 {ideas.map((i) => (
-                  <button
-                    key={i}
-                    className="outlined-button !whitespace-normal text-start"
-                    onClick={() => setText(i)}
-                  >
+                  <button key={i} className="assistant-suggestion" onClick={() => setText(i)}>
                     {i}
                   </button>
                 ))}

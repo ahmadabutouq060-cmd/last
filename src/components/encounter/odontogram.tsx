@@ -167,7 +167,7 @@ export function Odontogram({
           {tr("Right", "يمين")}&nbsp; ← &nbsp;{tr("Left", "يسار")}
         </span>
       </div>
-      <div className="overflow-x-auto" dir="ltr">
+      <div className="odontogram-scroll overflow-x-auto" dir="ltr">
         <svg
           viewBox="0 0 708 180"
           role="group"

@@ -31,7 +31,7 @@ import {
   Users,
   X,
 } from "lucide-react";
-import { Suspense, useState, type FormEvent, type ReactNode } from "react";
+import { Suspense, useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { toast } from "sonner";
 import { Brand } from "@/components/brand";
 import { SiteLinks } from "@/components/site-links";
@@ -64,6 +64,20 @@ export function ClinicalShell({ children, title }: { children: ReactNode; title:
   const { tr } = useI18n();
   const path = useRouterState({ select: (s) => s.location.pathname });
   const [open, setOpen] = useState(false);
+  useEffect(() => setOpen(false), [path]);
+  useEffect(() => {
+    if (!open) return;
+    const previousOverflow = document.body.style.overflow;
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setOpen(false);
+    };
+    document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", closeOnEscape);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener("keydown", closeOnEscape);
+    };
+  }, [open]);
   const kind = account ? primaryRole(account.roles) : "student";
   const student: NavItem[] = [
     {
@@ -258,11 +272,11 @@ export function ClinicalShell({ children, title }: { children: ReactNode; title:
       {open && (
         <button
           aria-label={tr("Close navigation", "إغلاق القائمة")}
-          className="fixed inset-0 z-20 bg-foreground/20 md:hidden"
+          className="nav-backdrop fixed inset-0 bg-foreground/20"
           onClick={() => setOpen(false)}
         />
       )}
-      <aside className={`side-panel ${open ? "is-open" : ""}`}>
+      <aside id="clinical-navigation" className={`side-panel ${open ? "is-open" : ""}`}>
         <Brand to="/dashboard" />
         <div className="workspace-label">{section}</div>
         <nav className="min-h-0 overflow-y-auto">
@@ -323,6 +337,8 @@ export function ClinicalShell({ children, title }: { children: ReactNode; title:
           <div className="breadcrumbs min-w-0">
             <button
               className="mobile-menu"
+              aria-expanded={open}
+              aria-controls="clinical-navigation"
               aria-label={tr("Open navigation", "فتح القائمة")}
               onClick={() => setOpen(!open)}
             >

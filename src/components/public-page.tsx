@@ -17,7 +17,7 @@ export function PublicPage({
   const { tr } = useI18n();
   return (
     <div className="min-h-screen bg-background">
-      <header className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 border-b border-border px-5 py-3">
+      <header className="public-header mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 border-b border-border px-5 py-3">
         <Brand />
         <div className="flex items-center gap-3">
           <LanguageToggle />
