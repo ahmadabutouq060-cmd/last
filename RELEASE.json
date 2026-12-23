@@ -1,0 +1,30 @@
+{
+  "name": "DENTBRIDGE full updated source",
+  "created_at": "2026-12-22T18:25:46.756264+00:00",
+  "git_commit": "3a694ab7a52b3b383c1804d350df8e9d305cdbf1",
+  "base_commit": "5feb879f767cb799a0b4c5bc505aae9ff5edce67",
+  "source_files": 277,
+  "packaging_additions": [
+    ".env (public connection settings only)",
+    "START-HERE-AR.md",
+    "START-DENTBRIDGE.cmd",
+    "RELEASE.json"
+  ],
+  "validation": {
+    "tests": 111,
+    "test_files": 16,
+    "typecheck": "passed",
+    "lint": "passed",
+    "production_build": "passed"
+  },
+  "excluded": [
+    ".git",
+    "node_modules",
+    "build output",
+    "logs",
+    "private server credentials",
+    "account passwords",
+    "production data"
+  ],
+  "not_deployed": true
+}
