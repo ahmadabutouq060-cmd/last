@@ -1,14 +1,14 @@
 # DENTBRIDGE test report
 
 **Run date:** 2026-12-24  
-**Baseline revision:** `abbcc4039cc4eb29c7340b14dbfb8157e717b1dd`; local working-tree changes include Dinti naming/safety coverage and documentation.
+**Starting revision:** `39d9c76a428b02091a306be8cc73d5cf52a8cf21`; this run includes doctor dashboard data-error handling and regression tests.
 **Environment:** local checkout, Node/npm project dependencies; AI, auth, and database behavior in automated tests is mocked.
 
 ## Commands and actual results
 
 | Command | Result |
 | --- | --- |
-| `npm test` | PASS — 24 test files, 147 tests passed, 0 failed. |
+| `npm test` | PASS — 25 test files, 149 tests passed, 0 failed. |
 | `npm run typecheck` | PASS — `tsc --noEmit` exited 0. |
 | `npm run lint -- --quiet` | PASS — exited 0. |
 | `npm run format:check` | PASS — all matched files use Prettier code style. |

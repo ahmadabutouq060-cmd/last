@@ -1,12 +1,12 @@
 # DENTBRIDGE engineering audit
 
 **Audit date:** 2026-12-24  
-**Branch and revision:** `main`, `1a13203235a3ec5a03aa81f09a068da2c7b20be0`  
+**Branch and starting revision:** `main`, `39d9c76a428b02091a306be8cc73d5cf52a8cf21`
 **Scope:** checked-out source, repository instructions, local tests, and a read-only view of the supplied hosted app.
 
 ## Executive summary
 
-The checkout is a TanStack Start application with server-side functions, Lovable Cloud authentication, Supabase-backed account and learning data, Lovable AI Gateway calls, and bilingual English/Arabic UI. The current automated suite passes (146 tests). Those tests use mocked AI and database behavior; they do not verify production configuration, live account credentials, deployed RLS, clinical correctness, or university workflows.
+The checkout is a TanStack Start application with server-side functions, Lovable Cloud authentication, Supabase-backed account and learning data, Lovable AI Gateway calls, and bilingual English/Arabic UI. After this repair, the local automated suite passes (149 tests). Those tests use mocked AI and database behavior; they do not verify production configuration, live account credentials, deployed RLS, clinical correctness, or university workflows.
 
 The highest-priority confirmed feature gap is the requested course-material-to-case pipeline. Doctors can request one fictional draft from a text brief; they cannot upload course material into a managed source library, extract topics with page/slide references, or generate source-linked case drafts from that material. Case images are uploaded separately in the case editor. A limited case-aware Denti guide exists in source; this change names it Dinti and strengthens its supportive tutor boundary. It is still a one-step hint feature, not a source-grounded tutor.
 
@@ -26,6 +26,7 @@ The hosted app URL supplied for inspection differs from the URL in `README.md`. 
 1. **Verification record was stale.** `VERIFICATION.md` identified an older revision and 111 tests, while the present checkout runs 146 tests. Updated by the current audit documentation.
 2. **Roadmap status was stale.** `roadmap.md` listed capabilities already present in the current source as unchecked work. Updated to separate current behavior from missing work.
 3. **Deployment identity is ambiguous.** `README.md` names `dentbridge-learning-studio.lovable.app`; the requested live address was `last-mile-web-publishing.lovable.app`. The exact deployed revision and backend association remain unverified.
+4. **Doctor student summary could silently misstate data.** `myStudents` ignored errors from assignment and assessment queries, turning query failures into unassigned labels and zero attempts. The code now throws clear load errors; regression tests cover both failures.
 
 ### Implemented in source (not equivalent to production verification)
 
@@ -35,6 +36,7 @@ The hosted app URL supplied for inspection differs from the URL in `README.md`. 
 - Case publication has readiness checks, and clinical content is kept in structured case data.
 - Private study attachments have size/type/path checks and caller-scoped storage reads.
 - AI prompts include fictional-case, no-fabricated-reference, uncertainty, and educational-only constraints.
+- Doctor dashboard now shows a real draft-case count. Student assignment and activity query failures no longer appear as empty/zero data.
 - Tests cover account hardening, authorization helpers, case security, role logic, case readiness, patient grounding, and invitation email behavior.
 - The case-isolation test reads the local migration SQL and asserts expected SQL text; it is not a live RLS integration test.
 

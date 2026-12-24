@@ -1,6 +1,6 @@
 # DENTBRIDGE implementation status
 
-**Baseline revision:** `abbcc4039cc4eb29c7340b14dbfb8157e717b1dd` (`main` before this working-tree update)
+**Starting revision:** `39d9c76a428b02091a306be8cc73d5cf52a8cf21` (`main`)
 **Status date:** 2026-12-24
 
 ## Status matrix
@@ -15,6 +15,7 @@
 | Case portrait and examination-image upload | Partial | Image fields and upload UI exist. Provenance and independent image review are incomplete. |
 | Generate clinical images | Missing | No implemented AI image-generation workflow was found. Existing upload support does not validate anatomy. |
 | Dinti persona | Partial | A named, case-aware next-step hint exists after this update. It is not an approved-source retrieval tutor; general study assistance is separate. |
+| Doctor daily dashboard | Partial | Real counts include students, draft/review/published cases, and pending assessments. Student assignment/activity query errors now fail visibly; recent activity and upcoming teaching events are not included on the overview. |
 | Student answer/rubric protection | Implemented in code; hosted API/RLS unverified | Patient flow is designed without case keys in the tutor; verify direct hosted requests before institutional launch. |
 | Login performance telemetry | Missing | No stage timing/percentile telemetry found. Do not claim login speed targets are met. |
 | Invitation email | Implemented in source; delivery unverified in this run | Calls hosted auth invitation flow. Inbox delivery depends on hosted provider and sender setup. |
@@ -26,6 +27,7 @@
 
 - Rechecked branch, commit, working tree, project instructions, scripts, source areas, existing tests, environment-variable presence, and hosted app view.
 - Ran all existing local verification commands and recorded their actual results in `DENTBRIDGE_TEST_REPORT.md`.
+- Fixed doctor workspace queries that could turn assignment/assessment errors into zero-valued data, and added regression tests. Added a draft-case count to the doctor dashboard.
 - Added this implementation status, the engineering audit, the test report, and the deployment checklist.
 - Corrected the stale verification summary and roadmap status.
 - Made no database or production changes and created no clinical cases.

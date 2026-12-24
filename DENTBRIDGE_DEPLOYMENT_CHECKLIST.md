@@ -61,7 +61,7 @@ Safe verification: confirm variable names are present in the correct dashboard w
 
 - No doctor course-material ingestion/source-traceability pipeline.
 - No configured malware/OCR/extraction service evidenced in the repository.
-- No Dinti-named approved-source assistant.
+- Dinti is a limited one-step hint, not an approved-source conversational assistant.
 - No Playwright E2E suite or isolated hosted role test accounts verified.
 - Production secret values, RLS/Storage policy state, email delivery, canonical deployment, and live login timings are not verified.
 - No 20-case clinical content set was created or approved; faculty-supplied sources and review are required.
