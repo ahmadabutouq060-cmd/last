@@ -20,7 +20,13 @@ async function visit(dir) {
 await visit("src");
 await visit("scripts");
 await visit("supabase/functions");
-files.push("eslint.config.js", "vite.config.ts", "vitest.config.ts", "package.json");
+files.push(
+  "drizzle.config.ts",
+  "eslint.config.js",
+  "vite.config.ts",
+  "vitest.config.ts",
+  "package.json",
+);
 const result = spawnSync(
   process.execPath,
   [

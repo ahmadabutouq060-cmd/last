@@ -1,4 +1,5 @@
 import { supabaseAdmin as admin } from "@/integrations/supabase/client.server";
+import { invitationRedirectUrl } from "./invitation-email";
 
 export type InvitationEmailResult = {
   sent: boolean;
@@ -11,10 +12,8 @@ export type InvitationEmailResult = {
  */
 export async function sendInvitationEmail(email: string): Promise<InvitationEmailResult> {
   try {
-    const { getRequest } = await import("@tanstack/react-start/server");
-    const origin = new URL(getRequest().url).origin;
     const result = await admin.auth.admin.inviteUserByEmail(email, {
-      redirectTo: `${origin}/reset-password`,
+      redirectTo: invitationRedirectUrl(process.env["APP_URL"]),
     });
     if (result.error) {
       if (result.error.code === "email_exists" || result.error.code === "user_already_exists")

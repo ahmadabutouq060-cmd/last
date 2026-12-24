@@ -17,7 +17,12 @@ export async function isSuperAdmin(ctx: Ctx) {
 }
 /** Suspended accounts keep their records but cannot use the app. */
 export async function assertActive(userId: string) {
-  const { data } = await admin.from("profiles").select("status").eq("id", userId).maybeSingle();
+  const { data, error } = await admin
+    .from("profiles")
+    .select("status")
+    .eq("id", userId)
+    .maybeSingle();
+  if (error || !data) throw new Error("Could not verify your account status. Please try again.");
   if (data?.status === "suspended")
     throw new Error("This account is suspended. Contact your administrator.");
 }
@@ -177,11 +182,12 @@ export async function adminOverview(ctx: Ctx) {
 export async function inviteMember(ctx: Ctx, email: string, role: "doctor") {
   const uni = await requireAdmin(ctx);
   const address = email.trim().toLowerCase();
-  const { data: existing } = await admin
+  const { data: existing, error: existingError } = await admin
     .from("profiles")
     .select("id,university_id")
     .eq("email", address)
     .maybeSingle();
+  if (existingError) throw new Error("Could not verify the invited account.");
   if (existing?.university_id && existing.university_id !== uni)
     throw new Error("That email cannot be invited to this university.");
   const { data: settings } = await admin
@@ -249,7 +255,15 @@ export async function resendMemberInvitation(ctx: Ctx, id: string) {
     ).toISOString(),
   };
   if (mail.sent) patch.email_sent_at = new Date().toISOString();
-  await admin.from("role_invitations").update(patch).eq("id", id);
+  const { error: updateError } = await admin
+    .from("role_invitations")
+    .update(patch)
+    .eq("id", id)
+    .eq("university_id", uni)
+    .is("accepted_at", null)
+    .is("revoked_at", null);
+  if (updateError)
+    throw new Error("The invitation email was sent, but its expiry could not be renewed.");
   await audit({
     actor: ctx.userId,
     action: "invitation.renewed",

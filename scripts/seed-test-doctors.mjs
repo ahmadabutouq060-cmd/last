@@ -1,36 +1,29 @@
-// Provision two confirmed test doctor accounts in Supabase / Lovable Cloud.
-// Usage (NEVER hardcode passwords in git; pass via environment variables):
-//   SUPABASE_URL=... SUPABASE_SERVICE_ROLE_KEY=... \
-//   DOCTOR_1_PASSWORD='...' DOCTOR_2_PASSWORD='...' \
-//   DOCTOR_UNIVERSITY_ID=22222222-2222-4222-8222-222222222222 \
-//   node scripts/seed-test-doctors.mjs
+// Provision new test doctor accounts in an explicitly selected staging project only.
+// Never run with production credentials. Passwords must be passed through process environment variables.
+// Requires staging confirmation, explicit project-ref match, and explicit university ID.
+// Existing matching auth users cause a safe stop and are never updated.
 //
-// WARNING: Delete or rotate these test accounts before any public/production launch.
+// node scripts/seed-test-doctors.mjs
+//
+// This script creates accounts and assigns doctor roles. Run only after staging access is authorized.
 
 import { createClient } from "@supabase/supabase-js";
-import { readFileSync } from "node:fs";
-
-// Local-only fallback for ignored .env.local. Existing process variables win.
-try {
-  const localEnv = readFileSync(new URL("../.env.local", import.meta.url), "utf8");
-  for (const line of localEnv.split(/\r?\n/)) {
-    const match = line.match(/^\s*(?:export\s+)?([A-Z0-9_]+)\s*=\s*(.*?)\s*$/);
-    if (!match || process.env[match[1]]) continue;
-    const raw = match[2].replace(/^(['"])(.*)\1$/, "$2");
-    process.env[match[1]] = raw;
-  }
-} catch {
-  // Environment variables are also supported directly; a missing local file is normal.
-}
+import { testDoctorProvisioningSafetyError } from "./seed-test-doctors-safety.mjs";
 
 const SUPABASE_URL = process.env.SUPABASE_URL;
 const SUPABASE_SERVICE_ROLE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
-const UNIVERSITY_ID = process.env.DOCTOR_UNIVERSITY_ID || "22222222-2222-4222-8222-222222222222";
+const UNIVERSITY_ID = process.env.DOCTOR_UNIVERSITY_ID;
 const DOCTOR_1_PASSWORD = process.env.DOCTOR_1_PASSWORD;
 const DOCTOR_2_PASSWORD = process.env.DOCTOR_2_PASSWORD;
 
+const safetyError = testDoctorProvisioningSafetyError(process.env);
+if (safetyError) {
+  console.error(safetyError);
+  process.exit(1);
+}
+
 if (!SUPABASE_URL || !SUPABASE_SERVICE_ROLE_KEY) {
-  console.error("Missing required env vars: SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY.");
+  console.error("Set SUPABASE_URL and the server-only SUPABASE_SERVICE_ROLE_KEY explicitly.");
   process.exit(1);
 }
 if (!DOCTOR_1_PASSWORD || !DOCTOR_2_PASSWORD) {
@@ -73,25 +66,14 @@ async function findUserByEmail(email) {
 }
 
 async function ensureDoctor(doc) {
-  let user = await findUserByEmail(doc.email);
-  if (user) {
-    const { data, error } = await supabase.auth.admin.updateUserById(user.id, {
-      password: doc.password,
-      email_confirm: true,
-      user_metadata: { ...(user.user_metadata ?? {}), name: doc.name },
-    });
-    if (error) throw new Error(`Failed updating auth user ${doc.email}: ${error.message}`);
-    user = data.user;
-  } else {
-    const { data, error } = await supabase.auth.admin.createUser({
-      email: doc.email,
-      password: doc.password,
-      email_confirm: true,
-      user_metadata: { name: doc.name },
-    });
-    if (error) throw new Error(`Failed creating auth user ${doc.email}: ${error.message}`);
-    user = data.user;
-  }
+  const { data, error } = await supabase.auth.admin.createUser({
+    email: doc.email,
+    password: doc.password,
+    email_confirm: true,
+    user_metadata: { name: doc.name },
+  });
+  if (error) throw new Error(`Failed creating auth user ${doc.email}: ${error.message}`);
+  const user = data.user;
 
   const userId = user.id;
 
@@ -156,6 +138,13 @@ const { data: uni, error: uniErr } = await supabase
 if (uniErr || !uni) {
   console.error(`University ${UNIVERSITY_ID} not found in public.universities.`);
   process.exit(1);
+}
+
+for (const doc of DOCTORS) {
+  if (await findUserByEmail(doc.email)) {
+    console.error(`A test email already exists (${doc.email}). No users were modified.`);
+    process.exit(1);
+  }
 }
 
 for (const doc of DOCTORS) {

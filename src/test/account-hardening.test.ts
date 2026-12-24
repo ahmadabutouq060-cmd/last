@@ -48,7 +48,13 @@ vi.mock("@/lib/invitation-email.server", () => ({
   sendInvitationEmail: db.sendInvite,
 }));
 
-import { inviteMember, joinUniversity, loadAccount, type Ctx } from "@/lib/account.server";
+import {
+  assertActive,
+  inviteMember,
+  joinUniversity,
+  loadAccount,
+  type Ctx,
+} from "@/lib/account.server";
 import { provisionAccount } from "@/lib/provision.server";
 
 const row = (table: string, data: unknown, error: unknown = null) => ({ table, data, error });
@@ -86,7 +92,92 @@ beforeEach(() => {
   vi.clearAllMocks();
 });
 
+describe("assertActive", () => {
+  it("allows an active account", async () => {
+    db.queue.push(row("profiles", { status: "active" }));
+    await expect(assertActive("user-1")).resolves.toBeUndefined();
+  });
+
+  it("rejects a suspended account", async () => {
+    db.queue.push(row("profiles", { status: "suspended" }));
+    await expect(assertActive("user-1")).rejects.toThrow("This account is suspended.");
+  });
+
+  it("fails closed when status cannot be verified", async () => {
+    db.queue.push(row("profiles", null, { message: "database unavailable" }));
+    await expect(assertActive("user-1")).rejects.toThrow("Could not verify your account status.");
+  });
+
+  it("fails closed when the profile is missing", async () => {
+    db.queue.push(row("profiles", null));
+    await expect(assertActive("user-1")).rejects.toThrow("Could not verify your account status.");
+  });
+});
+
 describe("provisionAccount fail-closed behavior", () => {
+  it("applies a pending super-admin invitation after the invited user verifies their email", async () => {
+    const invitedUser = { id: "u-admin", email: "admin@example.edu", name: "Admin" };
+    db.queue.push(
+      row("profiles", null),
+      row("role_invitations", [
+        {
+          id: "invite-admin",
+          email: "admin@example.edu",
+          role: "super_admin",
+          university_id: "uni-1",
+          invited_by: null,
+          note: "Platform owner",
+        },
+      ]),
+      row("profiles", null),
+      row("profiles", {
+        id: "u-admin",
+        email: "admin@example.edu",
+        status: "active",
+        university_id: null,
+      }),
+      row("user_roles", [{ id: "student-role" }]),
+      row("role_history", null),
+      row("audit_logs", null),
+      row("user_roles", [{ id: "admin-role" }]),
+      row("role_history", null),
+      row("user_roles", [{ id: "student-role" }]),
+      row("role_history", null),
+      row("profiles", null),
+      row("role_invitations", null),
+      row("audit_logs", null),
+      row("profiles", null),
+    );
+
+    await expect(provisionAccount(invitedUser, { signIn: true })).resolves.toBe("active");
+
+    const roleCalls = db.calls.filter((call) => call.table === "user_roles");
+    expect(
+      roleCalls[0]?.operations.find((operation) => operation.name === "upsert")?.args[0],
+    ).toEqual({
+      user_id: "u-admin",
+      role: "student",
+    });
+    expect(
+      roleCalls[1]?.operations.find((operation) => operation.name === "upsert")?.args[0],
+    ).toEqual({
+      user_id: "u-admin",
+      role: "super_admin",
+    });
+
+    const inviteUpdate = db.calls.find(
+      (call) =>
+        call.table === "role_invitations" &&
+        call.operations.some((operation) => operation.name === "update"),
+    );
+    expect(
+      inviteUpdate?.operations.find((operation) => operation.name === "update")?.args[0],
+    ).toEqual({
+      accepted_by: "u-admin",
+      accepted_at: expect.any(String),
+    });
+  });
+
   it("closes registration when platform_settings returns null", async () => {
     db.queue.push(
       row("profiles", null),
