@@ -1,6 +1,6 @@
 # DENTBRIDGE implementation status
 
-**Revision audited:** `1a13203235a3ec5a03aa81f09a068da2c7b20be0` (`main`)  
+**Baseline revision:** `abbcc4039cc4eb29c7340b14dbfb8157e717b1dd` (`main` before this working-tree update)
 **Status date:** 2026-12-24
 
 ## Status matrix
@@ -14,7 +14,7 @@
 | Upload course material to generate source-linked cases | Missing | Study attachments are for assistant questions, not case authoring. No source-to-case provenance pipeline. |
 | Case portrait and examination-image upload | Partial | Image fields and upload UI exist. Provenance and independent image review are incomplete. |
 | Generate clinical images | Missing | No implemented AI image-generation workflow was found. Existing upload support does not validate anatomy. |
-| Dinti persona | Missing by that name; assistant safety partial | No `Dinti` identifier exists in checked-out source. The general study assistant has safety instructions but no approved-case retrieval. |
+| Dinti persona | Partial | A named, case-aware next-step hint exists after this update. It is not an approved-source retrieval tutor; general study assistance is separate. |
 | Student answer/rubric protection | Implemented in code; hosted API/RLS unverified | Patient flow is designed without case keys in the tutor; verify direct hosted requests before institutional launch. |
 | Login performance telemetry | Missing | No stage timing/percentile telemetry found. Do not claim login speed targets are met. |
 | Invitation email | Implemented in source; delivery unverified in this run | Calls hosted auth invitation flow. Inbox delivery depends on hosted provider and sender setup. |

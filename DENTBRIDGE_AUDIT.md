@@ -8,7 +8,7 @@
 
 The checkout is a TanStack Start application with server-side functions, Lovable Cloud authentication, Supabase-backed account and learning data, Lovable AI Gateway calls, and bilingual English/Arabic UI. The current automated suite passes (146 tests). Those tests use mocked AI and database behavior; they do not verify production configuration, live account credentials, deployed RLS, clinical correctness, or university workflows.
 
-The highest-priority confirmed feature gap is the requested course-material-to-case pipeline. Doctors can request one fictional draft from a text brief; they cannot upload course material into a managed source library, extract topics with page/slide references, or generate source-linked case drafts from that material. Case images are uploaded separately in the case editor. No Dinti-named persona exists in the checked-out source.
+The highest-priority confirmed feature gap is the requested course-material-to-case pipeline. Doctors can request one fictional draft from a text brief; they cannot upload course material into a managed source library, extract topics with page/slide references, or generate source-linked case drafts from that material. Case images are uploaded separately in the case editor. A limited case-aware Denti guide exists in source; this change names it Dinti and strengthens its supportive tutor boundary. It is still a one-step hint feature, not a source-grounded tutor.
 
 The hosted app URL supplied for inspection differs from the URL in `README.md`. The app showed a doctor dashboard under an existing session, with 0 students, 0 cases awaiting review, and 0 published cases. No fresh login, student workflow, or hosted authorization test was completed.
 
@@ -43,7 +43,7 @@ The hosted app URL supplied for inspection differs from the URL in `README.md`. 
 - **AI case creation:** one fictional draft from a text brief is implemented. It has no source-document/page provenance and no material-extraction pipeline.
 - **Image workflow:** doctor-uploaded patient portraits and examination images are supported. Source/provenance, image hash/version review, anatomical checklist, and image-to-case verification are not implemented as a complete controlled workflow.
 - **Attachments:** study assistant accepts limited educational files. This is Q&A context, not doctor-controlled course ingestion or case generation.
-- **Dinti:** a general study assistant and per-case patient personality are present, but there is no Dinti persona name, approved-source retrieval for case-specific answers, or single persona test suite.
+- **Dinti:** a limited per-encounter one-step teaching hint exists and is named Dinti by this change. The general study assistant and per-case patient personality remain separate. There is no approved-source retrieval for case-specific answers.
 - **Access controls:** server-side checks exist in code. Production RLS grants, policies, storage policies, and direct API behavior were not verified against the hosted database.
 - **Authentication:** account and invitation logic exists. Stage timing telemetry and p50/p95/p99 login measurements are absent.
 
@@ -52,7 +52,7 @@ The hosted app URL supplied for inspection differs from the URL in `README.md`. 
 - Doctor course-material source records, versioning, extraction jobs, page/slide citations, sensitive-data quarantine, and topic selection.
 - Source-linked multi-case generation with idempotency and generation/provider metadata.
 - Complete image provenance/reviewer workflow and a hard publication gate for unverified clinical imagery.
-- Dinti as a named bilingual persona grounded in approved case facts and course sources.
+- Dinti grounded in approved case facts and course sources; the current named feature is a limited next-step hint only.
 - A Playwright E2E suite and isolated hosted test environment/accounts.
 - Measured login performance percentiles, central monitoring dashboards, and verified provider/email delivery monitoring.
 
