@@ -1,6 +1,6 @@
 # تسليم نسخة DENTBRIDGE المعدّلة
 
-تعديلات الأرشيف المرسل بتاريخ 22 ديسمبر 2026 دُمجت مع تحديثات المستودع حتى commit `5feb879`، مع الحفاظ على تحديث المكتبة المباشر والبريد الافتراضي وتحسينات رسائل الخطأ. التعديلات داخل الملفات، وليست نشرًا تلقائيًا على الموقع العام.
+هذه النسخة محفوظة على فرع `main` عند commit `1a13203235a3ec5a03aa81f09a068da2c7b20be0`. تحقق التشغيل المحلي بتاريخ 24 ديسمبر 2026 من 146 اختبارًا، وفحوص TypeScript وlint والتنسيق والبناء. هذا لا يثبت إعداد قاعدة الإنتاج أو الدخول الحي أو الاعتماد السريري، ولا يعني نشر الكود على الموقع العام.
 
 ## أهم التعديلات
 
@@ -57,6 +57,6 @@ npm run lint -- --quiet
 npm run build
 ```
 
-راجع VERIFICATION.md لنتائج التنفيذ، وTEAM-TESTING.md لمشاركة النسخة مع الفريق.
+راجع VERIFICATION.md لنتائج التنفيذ، وTEAM-TESTING.md لمشاركة النسخة مع الفريق. أضيفت تقارير تدقيق هندسي وحالة تنفيذ واختبارات وقائمة نشر في ملفات DENTBRIDGE_*.md. لا تتضمن هذه النسخة حالات سريرية جديدة معتمدة أو تحققًا حيًا لحسابات الجامعة.
 
 مرجع إصلاح تحديث البيانات: [TanStack Query invalidation](https://tanstack.com/query/latest/docs/framework/react/guides/query-invalidation)، و[invalidations after mutations](https://tanstack.com/query/latest/docs/framework/react/guides/invalidations-from-mutations).
