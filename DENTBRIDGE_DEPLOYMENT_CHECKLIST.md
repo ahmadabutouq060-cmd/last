@@ -30,7 +30,7 @@ Safe verification: confirm variable names are present in the correct dashboard w
 
 ## Database and storage workflow
 
-- [ ] Ask the project owner/Lovable to prepare an additive schema change for course source metadata, extraction state, source-to-case links, review records, image provenance, and any required versioning.
+- [ ] Have the project owner/Lovable review and apply the already prepared, unapplied proposal in `LOVABLE-FOLLOW-UP.md` (`Additive schema proposal`, `Proposed additive SQL shape`, RLS/Storage requirements, and order/rollback notes). Do not apply it directly from the local checkout.
 - [ ] Require university foreign keys and tenant-scoped RLS for every new row.
 - [ ] Use a private Storage bucket. Bind object paths to university and uploader; test SELECT/INSERT/UPDATE/DELETE and signed URL expiry.
 - [ ] Include file byte limits, content/signature validation, processing limits, quarantine state, retention/deletion rules, and audit events.

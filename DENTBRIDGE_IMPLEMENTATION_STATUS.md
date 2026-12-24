@@ -32,7 +32,7 @@
 
 ## Work not safe to complete from this checkout alone
 
-1. Course-material ingestion requires a Lovable-managed schema/storage/policy workflow and an agreed file-processing service. `AGENTS.md` forbids local migration edits.
+1. Course-material ingestion requires a Lovable-managed schema/storage/policy workflow and an agreed file-processing service. `AGENTS.md` forbids local migration edits. The existing implementation-ready, unapplied schema/RLS/Storage/rollback proposal is in `LOVABLE-FOLLOW-UP.md` (`Additive schema proposal`, `Proposed additive SQL shape`, and application order sections); hand it to the project owner/Lovable for review and application.
 2. No malware scanner or OCR/document extraction service is configured or evidenced. A UI-only upload would not satisfy the workflow.
 3. No de-identified course material, faculty reviewer, or confirmed source permissions were supplied. Therefore no 20-case clinical collection was generated or approved.
 4. No student credential/session or isolated production-like test tenant was available. No real sign-in, reset, email, cross-tenant, or E2E results are claimed.
